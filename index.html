@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>TONY AI STUDIO — Songwriter</title>
+  <link rel="icon" type="image/png" href="logo-tai.png" />
+  <style>
+    :root {
+      --bg-dark: #09090b;
+      --bg-panel: #121216;
+      --bg-card: #18181f;
+      --gold: #eab308;
+      --gold-light: #fde047;
+      --gold-dark: #a16207;
+      --silver: #e4e4e7;
+      --muted: #a1a1aa;
+      --border: rgba(234, 179, 8, 0.25);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-dark);
+      color: var(--silver);
+      min-height: 100vh;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* Fondo ambiental sutil si subes portada-tony.png */
+    .ambient-bg {
+      position: fixed;
+      inset: 0;
+      background-image: url('portada-tony.png');
+      background-size: cover;
+      background-position: center;
+      opacity: 0.08;
+      filter: blur(8px);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .app-container {
+      position: relative;
+      z-index: 1;
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 16px;
+      padding-bottom: 110px;
+    }
+
+    /* Encabezado */
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 18px;
+      background: linear-gradient(145deg, #16161d, #0d0d11);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      margin-bottom: 20px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.6);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .brand-logo {
+      height: 46px;
+      width: auto;
+      object-fit: contain;
+      filter: drop-shadow(0 0 8px rgba(234, 179, 8, 0.4));
+    }
+
+    .brand-fallback {
+      width: 46px;
+      height: 46px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--gold), var(--gold-dark));
+      color: #000;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      letter-spacing: 1px;
+    }
+
+    .brand-text h1 {
+      font-size: 1.15rem;
+      font-weight: 800;
+      letter-spacing: 1px;
+      background: linear-gradient(to right, #ffffff, var(--gold-light), var(--gold));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .brand-text p {
+      font-size: 0.78rem;
+      color: var(--gold);
+      font-style: italic;
+      letter-spacing: 0.5px;
+    }
+
+    .creator-avatar {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 2px solid var(--gold);
+      object-fit: cover;
+      box-shadow: 0 0 12px rgba(234, 179, 8, 0.35);
+    }
+
+    /* Grid principal */
+    .studio-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 18px;
+    }
+
+    @media (min-width: 850px) {
+      .studio-grid {
+        grid-template-columns: 360px 1fr;
+      }
+    }
+
+    .panel {
+      background: rgba(18, 18, 22, 0.92);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      backdrop-filter: blur(10px);
+    }
+
+    .panel-title {
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      color: var(--gold);
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+      padding-bottom: 8px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+      margin-top: 12px;
+    }
+
+    input[type="text"], textarea, select {
+      width: 100%;
+      background: var(--bg-card);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 10px;
+      padding: 10px 12px;
+      color: var(--silver);
+      font-size: 0.92rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    input:focus, textarea:focus, select:focus {
+      border-color: var(--gold);
+    }
+
+    textarea {
+      resize: vertical;
+      line-height: 1.5;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 11px 16px;
+      border-radius: 10px;
+      border: none;
+      font-weight: 700;
+      font-size: 0.88rem;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn-gold {
+      width: 100%;
+      margin-top: 16px;
+      background: linear-gradient(135deg, var(--gold-light), var(--gold), var(--gold-dark));
+      color: #09090b;
+      box-shadow: 0 4px 15px rgba(234, 179, 8, 0.3);
+    }
+
+    .btn-gold:active {
+      transform: scale(0.98);
+    }
+
+    .btn-outline {
+      background: var(--bg-card);
+      color: var(--silver);
+      border: 1px solid var(--border);
+    }
+
+    .btn-outline:hover, .btn-outline.active {
+      border-color: var(--gold);
+      color: var(--gold-light);
+      background: rgba(234, 179, 8, 0.12);
+    }
+
+    .btn-rec {
+      background: #271316;
+      color: #f87171;
+      border: 1px solid rgba(248, 113, 113, 0.4);
+    }
+
+    .btn-rec.recording {
+      background: #dc2626;
+      color: #fff;
+      animation: pulse 1.2s infinite;
+    }
+
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.7); }
+      70% { box-shadow: 0 0 0 10px rgba(220, 38, 38, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0); }
+    }
+
+    /* Secciones de letra */
+    .lyric-block {
+      background: var(--bg-card);
+      border: 1px solid rgba(255,255,255,0.06);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+
+    .lyric-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .tag {
+      font-size: 0.75rem;
+      font-weight: 800;
+      color: var(--gold);
+      background: rgba(234, 179, 8, 0.12);
+      padding: 3px 8px;
+      border-radius: 6px;
+    }
+
+    .mini-btn {
+      background: transparent;
+      border: 1px solid rgba(255,255,255,0.15);
+      color: var(--muted);
+      font-size: 0.72rem;
+      padding: 3px 8px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .mini-btn:hover {
+      color: var(--gold-light);
+      border-color: var(--gold);
+    }
+
+    /* Consola de Audio y Voz */
+    .audio-console {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .slider-group {
+      background: var(--bg-card);
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(255,255,255,0.06);
+    }
+
+    .slider-group span {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--gold);
+    }
+
+    .rec-box {
+      margin-top: 14px;
+      padding: 12px;
+      background: rgba(0,0,0,0.35);
+      border-radius: 12px;
+      border: 1px dashed var(--border);
+    }
+
+    .status-text {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 8px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--gold);
+      color: #000;
+      font-weight: 700;
+      padding: 10px 20px;
+      border-radius: 30px;
+      font-size: 0.85rem;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s;
+      z-index: 100;
+    }
+
+    .toast.show {
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+
+<div class="ambient-bg"></div>
+
+<div class="app-container">
+  <!-- ENCABEZADO CON MARCA -->
+  <header>
+    <div class="brand">
+      <img src="logo-tai.png" alt="TAI Logo" class="brand-logo" onerror="this.style.display='none'; document.getElementById('fallbackLogo').style.display='flex';" />
+      <div id="fallbackLogo" class="brand-fallback" style="display:none;">TAI</div>
+      <div class="brand-text">
+        <h1>TONY AI STUDIO</h1>
+        <p>Creatividad Sin Límites · Songwriter</p>
+      </div>
+    </div>
+    <img src="portada-tony.png" alt="Tony" class="creator-avatar" onerror="this.style.display='none';" />
+  </header>
+
+  <div class="studio-grid">
+    <!-- PANEL IZQUIERDO: HISTORIA Y EMOCIÓN -->
+    <div class="panel">
+      <div class="panel-title">
+        <span>1. Tu Historia y Emoción</span>
+      </div>
+
+      <label>Título de la canción</label>
+      <input type="text" id="songTitle" value="Todavía Estoy Aquí" placeholder="Ej. Cicatrices de oro" />
+
+      <label>¿Qué vivencia o sentimiento quieres contar?</label>
+      <textarea id="storyInput" rows="3" placeholder="Ej. Cometer errores, extrañar a quienes amas y levantarte para ser mejor...">Un hombre que reconoce sus errores, extraña lo que más ama y lucha cada día por demostrar que sigue de pie.</textarea>
+
+      <label>Emoción y Escala Musical</label>
+      <select id="emotionSelect">
+        <option value="nostalgia">Nostalgia / Profundo (La Menor - Am)</option>
+        <option value="superacion">Superación / Fuerza (Do Mayor - C)</option>
+        <option value="desamor">Desamor / Intensidad (Mi Menor - Em)</option>
+        <option value="esperanza">Esperanza / Calma (Sol Mayor - G)</option>
+      </select>
+
+      <label>Género / Estilo de referencia</label>
+      <select id="genreSelect">
+        <option value="Balada Urbana / Acústica">Balada Urbana / Acústica</option>
+        <option value="Corrido Bélico / Tumbado">Corrido / Regional</option>
+        <option value="Rap Conciencia / Hip-Hop">Rap Conciencia / Hip-Hop</option>
+        <option value="Pop Latino">Pop Latino</option>
+      </select>
+
+      <button class="btn btn-gold" onclick="generateStructure()">✨ Estructurar Canción</button>
+
